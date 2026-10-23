@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Wraps [SharedPreferences] so the rest of the app never touches the
@@ -11,6 +13,7 @@ class StorageService {
   static const _keyAuthScheme = 'auth_scheme'; // 'Token' (dev-auth) | 'Bearer' (Firebase)
   static const _keyUserId = 'user_id';
   static const _keyIsLoggedIn = 'is_logged_in';
+  static const _keyUser = 'user_json';
   static const _keyThemeMode = 'theme_mode'; // 'light' | 'dark' | 'system'
   static const _keyOnboardingSeen = 'onboarding_seen';
 
@@ -46,6 +49,22 @@ class StorageService {
     return prefs.getString(_keyUserId);
   }
 
+  Future<void> saveUser(Map<String, dynamic> json) async {
+    final prefs = await _prefs;
+    await prefs.setString(_keyUser, jsonEncode(json));
+  }
+
+  Future<Map<String, dynamic>?> getUser() async {
+    final prefs = await _prefs;
+    final raw = prefs.getString(_keyUser);
+    if (raw == null) return null;
+    try {
+      return jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<bool> isLoggedIn() async {
     final prefs = await _prefs;
     return prefs.getBool(_keyIsLoggedIn) ?? false;
@@ -56,6 +75,7 @@ class StorageService {
     await prefs.remove(_keyAuthToken);
     await prefs.remove(_keyAuthScheme);
     await prefs.remove(_keyUserId);
+    await prefs.remove(_keyUser);
     await prefs.setBool(_keyIsLoggedIn, false);
   }
 

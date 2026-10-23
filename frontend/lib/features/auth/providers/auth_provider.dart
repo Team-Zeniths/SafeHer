@@ -29,7 +29,14 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> _restoreSession() async {
     final loggedIn = await StorageService.instance.isLoggedIn();
-    _status = loggedIn ? AuthStatus.authenticated : AuthStatus.unauthenticated;
+    final token = await StorageService.instance.getAuthToken();
+    if (loggedIn && token != null && token.isNotEmpty) {
+      final json = await StorageService.instance.getUser();
+      if (json != null) _user = UserModel.fromJson(json);
+      _status = AuthStatus.authenticated;
+    } else {
+      _status = AuthStatus.unauthenticated;
+    }
     notifyListeners();
   }
 
@@ -40,6 +47,7 @@ class AuthProvider extends ChangeNotifier {
       await StorageService.instance.saveAuthToken(result.token, scheme: 'Token');
       await StorageService.instance.saveUserId(result.user.id);
       _user = result.user;
+      await StorageService.instance.saveUser(_user!.toJson());
       _status = AuthStatus.authenticated;
     });
   }
@@ -61,6 +69,7 @@ class AuthProvider extends ChangeNotifier {
       await StorageService.instance.saveAuthToken(result.token, scheme: 'Token');
       await StorageService.instance.saveUserId(result.user.id);
       _user = result.user;
+      await StorageService.instance.saveUser(_user!.toJson());
       _status = AuthStatus.authenticated;
     });
   }
@@ -74,6 +83,7 @@ class AuthProvider extends ChangeNotifier {
       await StorageService.instance.saveAuthToken(result.token, scheme: 'Bearer');
       await StorageService.instance.saveUserId(result.user.id);
       _user = result.user;
+      await StorageService.instance.saveUser(_user!.toJson());
       _status = AuthStatus.authenticated;
     });
   }
@@ -116,6 +126,7 @@ class AuthProvider extends ChangeNotifier {
       phone: phone,
       avatarUrl: avatarUrl,
     );
+    StorageService.instance.saveUser(_user!.toJson());
     notifyListeners();
   }
 
