@@ -95,7 +95,7 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
                       const Text('SOS Activated!', style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900)),
                       const SizedBox(height: AppSizes.md),
                       const Text(
-                        'Your location has been recorded.\nCall a trusted contact now if you can.',
+                        'No one has been notified yet.\nCall a trusted contact now if you can.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.white70, fontSize: 15),
                       ),
@@ -111,13 +111,13 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              ep.lastError == null ? Icons.location_on_rounded : Icons.location_off_rounded,
-                              color: ep.lastError == null ? Colors.greenAccent : Colors.orangeAccent,
+                              ep.isSaved ? Icons.location_on_rounded : Icons.location_off_rounded,
+                              color: ep.isSaved ? Colors.greenAccent : Colors.orangeAccent,
                               size: 20,
                             ),
                             const SizedBox(width: AppSizes.sm),
                             Text(
-                              ep.lastError == null ? 'Location saved' : 'Location not confirmed — check connection',
+                              ep.isSaved ? 'Location saved' : (ep.isSending ? 'Saving...' : 'Not saved yet'),
                               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                             ),
                           ],
@@ -162,11 +162,16 @@ class _SosScreenState extends State<SosScreen> with SingleTickerProviderStateMix
                           child: const Text('Cancel SOS', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                         ),
                       ),
+                    if (ep.status == EmergencyStatus.active && !ep.isSaved && !ep.isSending)
+                      TextButton(
+                        onPressed: ep.sendSos,
+                        child: const Text('Retry saving', style: TextStyle(color: Colors.white)),
+                      ),
                     const SizedBox(height: AppSizes.md),
                     Text(
                       ep.status == EmergencyStatus.counting
                           ? 'Tap Cancel if this was a mistake'
-                          : 'Help is on the way. Stay safe! 💪',
+                          : 'SafeHer cannot call for help on its own yet.',
                       style: const TextStyle(color: Colors.white54, fontSize: 13),
                     ),
                   ],

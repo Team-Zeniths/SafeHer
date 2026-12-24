@@ -6,6 +6,7 @@ import '../../../core/constants/app_sizes.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/section_header.dart';
 import '../providers/journey_provider.dart';
+import '../../emergency/widgets/safety_timer_card.dart';
 import '../../contacts/providers/contacts_provider.dart';
 import '../../../models/journey_model.dart';
 
@@ -39,6 +40,8 @@ class _JourneyScreenState extends State<JourneyScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: AppSizes.sm),
+              const SafetyTimerCard(),
+              const SizedBox(height: AppSizes.lg),
               // Active journey card
               if (jp.hasActiveJourney) ...[
                 _ActiveJourneyCard(journey: jp.activeJourney!),

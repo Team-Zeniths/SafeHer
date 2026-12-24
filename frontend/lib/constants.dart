@@ -18,7 +18,7 @@ class ApiConfig {
   /// Your PC's LAN IP, for testing on a physical phone over Wi-Fi.
   /// Both devices must be on the same network, and Django must be run with:
   ///   python manage.py runserver 0.0.0.0:8000
-  static const String physicalDeviceUrl = 'http://172.23.195.140:8000/api/v1/';
+  static const String physicalDeviceUrl = 'http://10.45.17.140:8000/api/v1/';
 
   /// Set this at runtime if you need a temporary override.
   static String? customBaseUrl;

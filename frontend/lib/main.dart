@@ -10,6 +10,9 @@ import 'features/auth/providers/auth_provider.dart';
 import 'features/community/providers/community_provider.dart';
 import 'features/contacts/providers/contacts_provider.dart';
 import 'features/emergency/providers/emergency_provider.dart';
+import 'features/emergency/providers/safety_timer_provider.dart';
+import 'features/emergency/providers/shake_sos_provider.dart';
+import 'features/emergency/widgets/safety_prompt_overlay.dart';
 import 'features/emergency/providers/sos_history_provider.dart';
 import 'features/home/providers/safety_score_provider.dart';
 import 'features/journey/providers/journey_provider.dart';
@@ -44,6 +47,12 @@ class SafeHerApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => CommunityProvider()),
         ChangeNotifierProvider(create: (_) => NotificationsProvider()),
         ChangeNotifierProvider(create: (_) => EmergencyProvider()),
+        ChangeNotifierProvider(create: (_) => ShakeSosProvider()),
+        ChangeNotifierProvider(
+          create: (context) => SafetyTimerProvider(
+            onSos: () => context.read<EmergencyProvider>().triggerSos(silent: true),
+          ),
+        ),
         ChangeNotifierProvider(create: (_) => SosHistoryProvider()),
         ChangeNotifierProvider(create: (_) => SafetyScoreProvider()),
         ChangeNotifierProvider(create: (_) => AiProvider()),
@@ -76,6 +85,7 @@ class _AppViewState extends State<_AppView> {
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
       routerConfig: _router,
+      builder: (context, child) => SafetyPromptOverlay(child: child!),
     );
   }
 }

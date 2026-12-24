@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Test builds only: lets the phone talk to a PC on the same hotspot
+         over plain http. The release build does NOT have this. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>
