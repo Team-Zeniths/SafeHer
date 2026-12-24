@@ -48,8 +48,22 @@ class SosLogCreateView(generics.CreateAPIView):
     serializer_class = SosLogSerializer
     permission_classes = [IsAuthenticated]
 
-    def perform_create(self, serializer):
-        serializer.save(owner=self.request.user.profile)
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        client_id = data.pop("client_id", None)
+        owner = request.user.profile
+
+        if client_id:
+            # get_or_create + the unique constraint also covers two requests
+            # arriving at the same moment.
+            log, created = SosLog.objects.get_or_create(owner=owner, client_id=client_id, defaults=data)
+        else:
+            log, created = SosLog.objects.create(owner=owner, **data), True
+
+        code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
+        return Response(self.get_serializer(log).data, status=code)
 
 
 class SosLogCancelView(APIView):
@@ -65,11 +79,11 @@ class SosLogCancelView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        log = (
-            SosLog.objects.filter(owner=request.user.profile, resolved_at__isnull=True)
-            .order_by("-triggered_at")
-            .first()
-        )
+        logs = SosLog.objects.filter(owner=request.user.profile, resolved_at__isnull=True)
+        client_id = request.data.get("client_id")
+        if client_id:
+            logs = logs.filter(client_id=client_id)
+        log = logs.order_by("-triggered_at").first()
         if log is not None:
             log.resolved_at = timezone.now()
             log.save(update_fields=["resolved_at"])

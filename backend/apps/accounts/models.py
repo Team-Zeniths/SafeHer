@@ -46,9 +46,15 @@ class SosLog(models.Model):
     location_lng = models.FloatField()
     triggered_at = models.DateTimeField()
     resolved_at = models.DateTimeField(null=True, blank=True)
+    # ID made by the app for one SOS event. A retry sends the same ID,
+    # so it can never create a second row. Null for old rows.
+    client_id = models.CharField(max_length=64, null=True, blank=True)
 
     class Meta:
         ordering = ["-triggered_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "client_id"], name="unique_sos_event_per_owner"),
+        ]
 
     def __str__(self):
         return f"SOS by {self.owner} at {self.triggered_at}"
